@@ -8,7 +8,10 @@ plugins {
 
 // -PdevBuild=true builds arm64-v8a only (about half the Rust compile time); CI passes it.
 val devBuild = providers.gradleProperty("devBuild").map { it.toBoolean() }.orElse(false).get()
-val abis = if (devBuild) listOf("arm64-v8a") else listOf("arm64-v8a", "x86_64")
+// -Pabis=arm64-v8a,x86_64 picks the CPU types explicitly. Every extra type adds a whole copy of the engine (the biggest
+// part of the app), so a release for phones needs arm64-v8a only; x86_64 is for emulators and some Chromebooks.
+val abis = providers.gradleProperty("abis").map { it.split(',').map(String::trim).filter(String::isNotEmpty) }
+    .orElse(if (devBuild) listOf("arm64-v8a") else listOf("arm64-v8a", "x86_64")).get()
 
 // ---- Release signing ----------------------------------------------------------------------
 // Real secrets never live in this file or in git. Locally, copy keystore.properties.example to
@@ -79,6 +82,9 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     packaging {
+        // Store the native engine compressed inside the APK: roughly half the download. (The default, uncompressed, makes
+        // an APK as large as the library itself, which is why a minified release looked the same size as a debug build.)
+        jniLibs.useLegacyPackaging = true
         resources.excludes += setOf(
             "META-INF/AL2.0", "META-INF/LGPL2.1", "META-INF/*.version", "META-INF/DEPENDENCIES",
             "META-INF/LICENSE*", "META-INF/NOTICE*", "kotlin/**", "DebugProbesKt.bin", "**/*.kotlin_builtins", "**/*.kotlin_module",

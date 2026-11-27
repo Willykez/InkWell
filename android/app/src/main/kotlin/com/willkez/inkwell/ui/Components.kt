@@ -138,9 +138,8 @@ private val EXTRA_ICONS: Map<String, ImageVector> = mapOf(
 
 val CMD_ICONS: Map<String, ImageVector> = BASE_ICONS + EXTRA_ICONS
 
-/** An icon for a command: a specific one, else a family icon (mailings, developer controls). */
+/** An icon for a command: a specific one, else a family icon (developer controls). */
 fun iconFor(id: String): ImageVector? = CMD_ICONS[id] ?: when {
-    id.startsWith("mailings.") -> Icons.Default.Mail
     id.startsWith("developer.") -> Icons.Default.Code
     else -> null
 }
@@ -286,8 +285,6 @@ fun PanelSection(title: String, content: @Composable ColumnScope.() -> Unit) {
         content()
     }
 }
-
-val OutlineBorder: BorderStroke get() = BorderStroke(1.dp, Outline)
 
 /** An icon-only button that opens a drop-down (line spacing, change case…). */
 @Composable

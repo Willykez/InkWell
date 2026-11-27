@@ -87,18 +87,6 @@ class MainActivity : ComponentActivity() {
         contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
     }.getOrNull() ?: uri.lastPathSegment.orEmpty()
 
-    /** View a file in another app (PDFs and anything the editor cannot open). */
-    private fun openExternally(uriString: String, name: String) {
-        runCatching {
-            var uri = Uri.parse(uriString)
-            if (uri.scheme == "file") uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.files", java.io.File(uri.path!!))
-            startActivity(
-                Intent(Intent.ACTION_VIEW).setDataAndType(uri, DocumentStore.mimeFor(name.substringAfterLast('.', "")))
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }.onFailure { vm.say("No app can open $name") }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) intent?.data?.let { vm.openDocument(it) }

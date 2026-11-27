@@ -42,7 +42,7 @@ data class Cmd(val id: String, val label: String, val location: String, val shor
 
 data class RibbonGroup(val name: String, val cmds: List<Cmd>)
 
-val RIBBON_TABS = listOf("Home", "Insert", "Draw", "Design", "Layout", "References", "Mailings", "Review", "View", "Developer", "Zotero", "Help")
+val RIBBON_TABS = listOf("Home", "Insert", "Draw", "Design", "Layout", "References", "Review", "View", "Developer", "Zotero", "Help")
 
 /** Tabs that appear only while they apply (a table, a picture, a header, …). */
 val CONTEXT_TABS = listOf("Table Design", "Table Layout", "Picture Format", "Shape Format", "Equation", "Chart Design", "SmartArt Design", "Outlining", "Header & Footer")

@@ -49,8 +49,6 @@ object ReaderTheme {
     const val L_BORDER2 = 0xFFCCCCCC.toInt()
 
     const val C_GREEN = 0xFF4CAF50.toInt()
-    const val C_ORANGE = 0xFFFF9800.toInt()
-    const val C_PURPLE = 0xFF9C7FD4.toInt()
     const val C_RED = 0xFFE53935.toInt()
 
     var isDark: Boolean = true
@@ -79,12 +77,6 @@ object ReaderTheme {
     fun setDark(dark: Boolean) {
         if (dark == isDark) return
         isDark = dark
-        resolve()
-    }
-
-    fun toggleTheme() {
-        isDark = !isDark
-        prefs.edit().putBoolean("dark_mode", isDark).apply()
         resolve()
     }
 

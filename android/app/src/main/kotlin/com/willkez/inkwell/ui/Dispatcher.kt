@@ -50,7 +50,6 @@ fun tabColor(tab: String): Color = when (tab) {
     "Design" -> PalettePink
     "Layout" -> PaletteOrange
     "References" -> PaletteGreen
-    "Mailings" -> PaletteIndigo
     "Review" -> PaletteCrimson
     "View" -> PaletteCyan
     "Table Design", "Table Layout", "Picture Format" -> ContextAccent

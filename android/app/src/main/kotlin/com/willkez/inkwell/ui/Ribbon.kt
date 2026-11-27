@@ -285,11 +285,6 @@ internal fun lineSpacingEntries(d: Dispatcher): List<MenuEntry> =
             MenuEntry("Remove space after paragraph") { d.id("para.spacing", mapOf("after" to 0)) },
         )
 
-private val PALETTE = listOf(
-    "auto" to "Automatic", "000000" to "Black", "C00000" to "Dark red", "FF0000" to "Red", "FFC000" to "Orange", "FFFF00" to "Yellow",
-    "92D050" to "Light green", "00B050" to "Green", "00B0F0" to "Light blue", "0070C0" to "Blue", "7030A0" to "Purple", "808080" to "Gray", "D9D9D9" to "Light gray", "FFFFFF" to "White",
-)
-
 private fun hexColor(hex: String?): Color? = hex?.takeIf { it.length == 6 }?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
 
 /** Word's highlight colours: the engine takes these names, not hex values. */

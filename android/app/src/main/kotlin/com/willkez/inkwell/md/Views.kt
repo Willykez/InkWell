@@ -48,30 +48,6 @@ fun roundRect(fillColor: Int, cornerRadiusPx: Int, strokeColor: Int, strokeWidth
     return gd
 }
 
-/** Same shape as [roundRect] but with a Material ripple on top for tactile touch feedback. */
-fun rippleRoundRect(fillColor: Int, cornerRadiusPx: Int, strokeColor: Int, strokeWidthPx: Int): Drawable {
-    val base = roundRect(fillColor, cornerRadiusPx, strokeColor, strokeWidthPx)
-    val mask = roundRect(Color.WHITE, cornerRadiusPx, Color.TRANSPARENT, 0)
-    val rippleColor = ColorStateList.valueOf(0x33808080)
-    return RippleDrawable(rippleColor, base, mask)
-}
-
-fun Context.pillChip(text: String, textColor: Int, bg: Int, border: Int): TextView {
-    val tv = mkTv(text, 9, textColor, false)
-    tv.setPadding(dp(7), dp(3), dp(7), dp(3))
-    tv.background = roundRect(bg, dp(8), border, dp(1))
-    return tv
-}
-
-fun Context.iconBtn(label: String, textSizeSp: Int = 14, action: () -> Unit): View {
-    val btn = mkTv(label, textSizeSp, ReaderTheme.text3, false)
-    btn.gravity = Gravity.CENTER
-    btn.background = rippleRoundRect(ReaderTheme.elevated, dp(8), ReaderTheme.border, dp(1))
-    btn.layoutParams = LinearLayout.LayoutParams(dp(36), dp(36))
-    btn.setOnClickListener { action() }
-    return btn
-}
-
 fun Context.dot(color: Int, sizeDp: Int): View {
     val v = View(this)
     val bg = GradientDrawable()

@@ -39,43 +39,6 @@ internal fun buildJson(cmd: Cmd, values: Map<String, String>): String {
     return o.toString()
 }
 
-/** Asks for a command's inputs; the fields come from the engine's own parameter description. */
-@Composable
-fun ParamDialog(cmd: Cmd, onDismiss: () -> Unit, onSubmit: (String) -> Unit) {
-    val values = remember { mutableStateMapOf<String, String>() }
-    val missing = cmd.fields.any { !it.optional && values[it.name].isNullOrBlank() && it.kind != FieldKind.BOOL }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(cmd.label) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                cmd.fields.forEach { f ->
-                    val label = f.name + if (f.optional) " (optional)" else ""
-                    when (f.kind) {
-                        FieldKind.BOOL -> Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(label, Modifier.weight(1f))
-                            Switch(values[f.name] == "true", { values[f.name] = it.toString() })
-                        }
-                        else -> Column {
-                            OutlinedTextField(
-                                values[f.name].orEmpty(), { values[f.name] = it }, Modifier.fillMaxWidth(), label = { Text(label) },
-                                singleLine = f.kind != FieldKind.JSON,
-                                keyboardOptions = KeyboardOptions(keyboardType = if (f.kind == FieldKind.NUMBER) KeyboardType.Decimal else KeyboardType.Text),
-                                supportingText = if (f.hint.isNotEmpty()) ({ Text(f.hint, fontSize = 11.sp) }) else null,
-                            )
-                            if (f.options.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                f.options.forEach { o -> AssistChip({ values[f.name] = o }, { Text(o) }) }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton({ onSubmit(buildJson(cmd, values)) }, enabled = !missing) { Text("OK") } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
-    )
-}
-
 @Composable
 fun ResultDialog(title: String, text: String, onDismiss: () -> Unit) {
     AlertDialog(

@@ -636,8 +636,6 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     /** Select a column, a row or the whole table by tapping its strip or handle (engine: `table.selectAt`). */
     fun selectTableAt(page: Int, x: Float, y: Float) = run("table.selectAt", mapOf("page" to page, "x" to x, "y" to y))
 
-    fun moveObject(page: Int, x: Float, y: Float) = run("arrange.bounds", mapOf("x" to x, "y" to y, "page" to page))
-
     fun tap(page: Int, x: Float, y: Float) = launchEngine {
         val s = session ?: return@launchEngine
         s.tap(page.toUInt(), x, y, false)
