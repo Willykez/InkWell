@@ -98,6 +98,8 @@ fun HomeScreen(
     onExplore: () -> Unit = {},
     onSaveFolder: () -> Unit = {},
     onTheme: () -> Unit = {},
+    onTour: () -> Unit = {},
+    onWelcome: () -> Unit = {},
     saveFolderName: String? = null,
 ) {
     var query by remember { mutableStateOf("") }
@@ -143,10 +145,19 @@ fun HomeScreen(
                             Text(greeting(), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
                             Text("Inkwell", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        IconButton(onExplore) { Icon(Icons.Default.Storage, "Browse documents on this device", tint = Color.White) }
-                        IconButton(onTheme) { Icon(Icons.Default.Palette, "App theme", tint = Color.White) }
-                        IconButton(onSaveFolder) { Icon(Icons.Default.FolderSpecial, "Choose the save folder", tint = Color.White) }
                         IconButton(onOpenFile) { Icon(Icons.Default.FolderOpen, "Open a file", tint = Color.White) }
+                        var more by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton({ more = true }) { Icon(Icons.Default.MoreVert, "More", tint = Color.White) }
+                            DropdownMenu(more, { more = false }) {
+                                DropdownMenuItem({ Text("Documents on this device") }, { more = false; onExplore() }, leadingIcon = { Icon(Icons.Default.Storage, null) })
+                                DropdownMenuItem({ Text("Save folder") }, { more = false; onSaveFolder() }, leadingIcon = { Icon(Icons.Default.FolderSpecial, null) })
+                                DropdownMenuItem({ Text("App theme") }, { more = false; onTheme() }, leadingIcon = { Icon(Icons.Default.Palette, null) })
+                                HorizontalDivider()
+                                DropdownMenuItem({ Text("Take the tour") }, { more = false; onTour() }, leadingIcon = { Icon(Icons.Default.School, null) })
+                                DropdownMenuItem({ Text("Welcome guide") }, { more = false; onWelcome() }, leadingIcon = { Icon(Icons.Default.Info, null) })
+                            }
+                        }
                     }
                     Spacer(Modifier.height(16.dp))
                     OutlinedTextField(

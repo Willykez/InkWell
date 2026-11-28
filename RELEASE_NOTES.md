@@ -2,6 +2,11 @@
 
 A full word processor for Android. Write, format and finish real documents on your phone, with an AI assistant that writes straight onto the page.
 
+## Getting started
+- A welcome guide on first launch, then a live tour over the real editor that asks you to type, and points out the tabs, quick tools, AI assistant and search
+- Replay either one from the menu on the home screen
+- A softer animated splash screen
+
 ## Writing and editing
 - A paginated page view, so you see the document as it will print
 - Undo and redo, selection, and clipboard cut, copy and paste

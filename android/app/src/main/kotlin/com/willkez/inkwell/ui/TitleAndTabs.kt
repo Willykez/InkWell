@@ -47,10 +47,10 @@ fun TitleBar(ui: EditorUiState, vm: EditorViewModel, d: Dispatcher, actions: Edi
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 fontSize = 15.sp, fontWeight = FontWeight.Medium,
             )
-            IconButton({ vm.openPanel("ai") }, Modifier.size(40.dp)) { Icon(Icons.Default.AutoAwesome, "AI Assistant", Modifier.size(22.dp)) }
-            IconButton({ vm.openPanel("search") }, Modifier.size(40.dp)) { Icon(Icons.Default.Search, "Tell me what you want to do", Modifier.size(22.dp)) }
+            IconButton({ vm.openPanel("ai") }, Modifier.size(40.dp).coachTarget("ai")) { Icon(Icons.Default.AutoAwesome, "AI Assistant", Modifier.size(22.dp)) }
+            IconButton({ vm.openPanel("search") }, Modifier.size(40.dp).coachTarget("search")) { Icon(Icons.Default.Search, "Tell me what you want to do", Modifier.size(22.dp)) }
             Box {
-                IconButton({ panelsMenu = true }, Modifier.size(40.dp)) { Icon(Icons.Default.Dashboard, "Panels", Modifier.size(22.dp)) }
+                IconButton({ panelsMenu = true }, Modifier.size(40.dp).coachTarget("panels")) { Icon(Icons.Default.Dashboard, "Panels", Modifier.size(22.dp)) }
                 DropdownMenu(panelsMenu, { panelsMenu = false }) {
                     PANELS.filter { it.first != "form" }.forEach { (id, name) ->
                         DropdownMenuItem(
@@ -97,7 +97,7 @@ val PANELS = listOf(
 fun RibbonTabs(ui: EditorUiState, tab: String, contextTabs: List<String>, vm: EditorViewModel) {
     val model = ui.ribbon
     val tabs = model?.tabs ?: listOf("Home")
-    Row(Modifier.fillMaxWidth().background(RibbonBg).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Bottom) {
+    Row(Modifier.fillMaxWidth().coachTarget("tabs").background(RibbonBg).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.Bottom) {
         TabLabel("File", selected = false, color = WordBlue) { vm.showBackstage(true) }
         tabs.forEach { t -> TabLabel(t, selected = tab == t && ui.ribbonExpanded, color = WordBlue) { vm.setTab(t) } }
         contextTabs.forEach { t -> TabLabel(t, selected = tab == t && ui.ribbonExpanded, color = tabColor(t), contextual = true) { vm.setTab(t) } }

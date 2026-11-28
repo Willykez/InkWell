@@ -44,7 +44,7 @@ fun QuickBar(ui: EditorUiState, d: Dispatcher, vm: EditorViewModel, keyboardShow
     fun q(id: String, icon: ImageVector, label: String, active: Boolean = false, enabled: Boolean = ui.isEnabled(id), onClick: () -> Unit = { d.id(id) }) =
         MiniToggle(icon, label, active, enabled, onClick)
 
-    Surface(color = Surf, contentColor = Ink, shadowElevation = 12.dp, tonalElevation = 0.dp) {
+    Surface(Modifier.coachTarget("quick"), color = Surf, contentColor = Ink, shadowElevation = 12.dp, tonalElevation = 0.dp) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             QuickIcon(if (keyboardShown) Icons.Default.KeyboardHide else Icons.Default.Keyboard, "Keyboard", false, true, onKeyboard)
             if (st?.hasSelection == true) {

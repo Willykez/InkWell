@@ -128,8 +128,15 @@ class MainActivity : ComponentActivity() {
                 background = Color(0xFFFFFFFF), onBackground = Ink, surface = Color(0xFFFFFFFF), onSurface = Ink,
             )
             // Material's default text colour is black; the Surface supplies the right one for the mode.
+            // The animated splash plays on a cold start only, and not when the app was opened from a file.
+            var splash by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(savedInstanceState == null && intent?.data == null) }
             MaterialTheme(colorScheme = scheme) {
-                androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = scheme.background, contentColor = scheme.onBackground) { Root() }
+                androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = scheme.background, contentColor = scheme.onBackground) {
+                    androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                        Root()
+                        if (splash) com.willkez.inkwell.ui.InkwellSplash { splash = false }
+                    }
+                }
             }
         }
     }
@@ -222,7 +229,17 @@ class MainActivity : ComponentActivity() {
             override fun close() = vm.requestClose()
         }
 
-        if (ui.open) {
+        val settings = remember { getSharedPreferences("settings", MODE_PRIVATE) }
+        var welcome by remember { mutableStateOf(!settings.getBoolean("onboarded", false) && !ui.open && intent?.data == null) }
+        if (welcome) {
+            com.willkez.inkwell.ui.OnboardingScreen {
+                val first = !settings.getBoolean("onboarded", false)
+                settings.edit().putBoolean("onboarded", true).apply()
+                welcome = false
+                // A first-time user lands in a blank page with the tour running, not on an empty list.
+                if (first) vm.newDocument("blank")
+            }
+        } else if (ui.open) {
             BackHandler { vm.requestClose() }
             EditorScreen(vm, actions)
         } else if (viewing != null) {
@@ -272,6 +289,8 @@ class MainActivity : ComponentActivity() {
                 onExplore = { explorer = true },
                 onSaveFolder = { folderDialog = true },
                 onTheme = { themeDialog = true },
+                onTour = { settings.edit().putBoolean("tour_done", false).apply(); vm.newDocument("blank") },
+                onWelcome = { welcome = true },
                 saveFolderName = saveFolder,
             )
         }

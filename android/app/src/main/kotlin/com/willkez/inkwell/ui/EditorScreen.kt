@@ -38,6 +38,13 @@ fun EditorScreen(vm: EditorViewModel, actions: EditorActions) {
     val contextTabs = model?.contextTabs?.filter { t -> model.tabCmds(t).any { it.id in ui.enabled } }.orEmpty()
     val tab = if (ui.tab in (model?.tabs.orEmpty() + contextTabs)) ui.tab else "Home"
 
+    // The first-time tour: runs once over the real editor, and again whenever it is asked for from the home menu.
+    val appCtx = androidx.compose.ui.platform.LocalContext.current
+    val tourPrefs = remember { appCtx.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    var tourOn by remember { mutableStateOf(false) }
+    LaunchedEffect(ui.ribbon != null) {
+        if (ui.ribbon != null && !tourPrefs.getBoolean("tour_done", false)) { kotlinx.coroutines.delay(700); tourOn = true }
+    }
     LaunchedEffect(ui.message) { ui.message?.let { snackbar.showSnackbar(it); vm.dismissMessage() } }
     BackHandler(enabled = ui.backstage) { vm.showBackstage(false) }
     BackHandler(enabled = ui.drawTool != null && !ui.backstage) { vm.setDrawTool(null) }
@@ -47,7 +54,7 @@ fun EditorScreen(vm: EditorViewModel, actions: EditorActions) {
             TitleBar(ui, vm, d, actions)
             RibbonTabs(ui, tab, contextTabs, vm)
             AnimatedVisibility(ribbonShown) { RibbonBody(ui, tab, d) }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().coachTarget("page")) {
                 PageCanvas(
                     vm = vm, pages = ui.pages, caret = ui.caret, selection = ui.selection,
                     revision = st?.revision ?: 0uL, zoom = ui.zoom, onZoom = vm::setZoom, marks = st?.showMarks == true, obj = ui.obj, tableGeos = ui.tableGeos, ruler = ui.ruler,
@@ -95,6 +102,11 @@ fun EditorScreen(vm: EditorViewModel, actions: EditorActions) {
         }
 
         if (ui.backstage) Backstage(ui, vm, d, actions)
+        if (tourOn && !ui.backstage) {
+            CoachTour(EDITOR_TOUR, edits = (st?.revision ?: 0uL).toLong()) {
+                tourPrefs.edit().putBoolean("tour_done", true).apply(); tourOn = false
+            }
+        }
     }
 
     if (ui.closePrompt) {
@@ -113,3 +125,14 @@ fun EditorScreen(vm: EditorViewModel, actions: EditorActions) {
     }
     ui.result?.let { (title, text) -> ResultDialog(title, text, vm::dismissResult) }
 }
+
+private val EDITOR_TOUR = listOf(
+    CoachStep(null, "Welcome to Inkwell", "A 30-second tour of the editor. Skip it any time; you can replay it from the menu on the home screen."),
+    CoachStep("page", "Write something", "Tap the page and type a few words. The tour moves on when you do.", tryIt = true),
+    CoachStep("tabs", "Tools live in tabs", "Home, Insert, Layout, References, Review and more. Tap a tab to open its tools, and the arrow at the top right folds the ribbon away."),
+    CoachStep("quick", "Quick tools at your thumb", "Bold, lists, undo, pictures and tables are always one tap away down here. Swipe the bar for more."),
+    CoachStep("ai", "Ask the AI assistant", "Draft, rewrite or design a whole document. It writes live on the page, and one Undo removes everything it wrote."),
+    CoachStep("search", "Can't find a tool?", "Search by name. Type what you want to do, such as \"table of contents\", and jump straight to it."),
+    CoachStep("panels", "Panels", "Find, outline, comments and more open as panels over your page."),
+    CoachStep(null, "You're ready", "Tap the disk icon to save. For export, sharing and options, open the File tab at the top left."),
+)
