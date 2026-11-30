@@ -16,7 +16,8 @@ A full word processor for Android. Write, format and finish real documents on yo
 - Templates to start from, and your own saved as templates
 
 ## Formatting
-- A ribbon with Home, Insert, Draw, Design, Layout, References, Review, View, Developer, Zotero and Help tabs, plus a curated quick-tools bar
+- A focused ribbon: Home, Insert, Draw, Design, Layout, References, Review and View, plus a quick-tools bar. Anything left off is still found by searching "Tell me what you want to do"
+- Every font on your phone, with search, plus Add font file for any .ttf, .otf or .woff (a school's required typeface, say)
 - Fonts, sizes, colours, highlight, bold, italic, underline, strikethrough, superscript and subscript
 - Paragraph alignment, spacing, indents, line spacing, bullets, numbering and multilevel lists
 - A style gallery, style sets, themes, theme fonts and colours, paragraph spacing presets
@@ -33,7 +34,7 @@ A full word processor for Android. Write, format and finish real documents on yo
 - Table of contents, captions, table of figures, cross-references, footnotes and endnotes, citations and a bibliography
 
 ## Review
-- Track changes, comments, compare and combine documents and spelling
+- Track changes, comments, compare and combine documents, word count and an accessibility check in plain words
 
 ## AI assistant (bring your own key)
 - Works with Google Gemini, ChatGPT (OpenAI), Claude (Anthropic), DeepSeek, Groq, Mistral, OpenRouter, or any OpenAI-compatible server
@@ -45,6 +46,7 @@ A full word processor for Android. Write, format and finish real documents on yo
 - Test connection button in the setup screen; your key stays on your device
 
 ## The app
+- A flat, calm look with a short colour palette and a Custom colour option
 - Light, dark and follow-system modes
 - Works offline for everything except the AI assistant
 - Built-in fonts, so documents look the same on every phone

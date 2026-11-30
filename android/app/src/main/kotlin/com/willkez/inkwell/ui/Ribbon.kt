@@ -186,7 +186,7 @@ private fun HomeGroups(ui: EditorUiState, d: Dispatcher) {
     GroupBox("Font", onLauncher = { d.vm.openPanel("format") }) {
         Column(Modifier.padding(horizontal = 2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Combo(st?.font ?: "Calibri", 112, FONTS.map { f -> MenuEntry(f) { d.id("format.font", mapOf("name" to f)) } })
+                FontCombo(st?.font ?: "Calibri", 112) { f -> d.id("format.font", mapOf("name" to f)) }
                 Spacer(Modifier.width(4.dp))
                 Combo(st?.size?.let { if (it % 1f == 0f) it.toInt().toString() else it.toString() } ?: "11", 52, SIZES.map { sz -> MenuEntry("$sz") { d.id("format.size", mapOf("size" to sz)) } })
                 Tool(ui, d, "format.growFont", "Grow font", Icons.Default.Add)

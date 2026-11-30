@@ -762,6 +762,19 @@ pub fn register_fonts(dirs: Vec<String>) -> u32 {
     u32::try_from(inkwell_fonts::FontDb::global().add_document_fonts(files)).unwrap_or(u32::MAX)
 }
 
+/// Every font family a document can use: the phone's own fonts, the bundled ones and any the person added. Sorted.
+#[uniffi::export]
+pub fn font_families() -> Vec<String> {
+    inkwell_fonts::FontDb::global().families()
+}
+
+/// Add one font file (TTF, OTF, WOFF) the person picked, under `name`. Returns how many faces it held; 0 means it was not a usable font.
+#[uniffi::export]
+pub fn add_font(bytes: Vec<u8>, name: String) -> u32 {
+    let Ok(data) = inkwell_fonts::decode_font_file(&bytes) else { return 0 };
+    u32::try_from(inkwell_fonts::FontDb::global().add_document_fonts(vec![(data, name)])).unwrap_or(0)
+}
+
 /// Standard base64 (RFC 4648, padded) — the engine takes picture bytes as base64 text.
 fn base64(data: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

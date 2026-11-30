@@ -177,9 +177,19 @@ private fun StylesContent(ui: EditorUiState, d: Dispatcher) {
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         styleTiles(ui.styles).forEach { spec -> StyleTile(spec, styleMatches(ui.state?.styleName, spec), 92) { d.id("para.style", mapOf("style" to spec.id)) } }
     }
-    Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        OutlinedButton({ d.id("styles.create") }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("New style") }
-        OutlinedButton({ d.id("styles.manage") }, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("Manage") }
+    var naming by remember { mutableStateOf(false) }
+    OutlinedButton({ naming = true }, Modifier.padding(top = 10.dp), contentPadding = PaddingValues(horizontal = 12.dp)) { Text("New style from selection") }
+    if (naming) {
+        var name by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { naming = false },
+            title = { Text("New style") },
+            text = { OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("Style name") }) },
+            confirmButton = {
+                TextButton({ naming = false; d.id("styles.create", mapOf("name" to name.trim(), "fromSelection" to true)) }, enabled = name.isNotBlank()) { Text("Create") }
+            },
+            dismissButton = { TextButton({ naming = false }) { Text("Cancel") } },
+        )
     }
 }
 
@@ -189,6 +199,9 @@ private fun FormatContent(ui: EditorUiState, d: Dispatcher) {
     PanelSection("Font") {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FONTS.forEach { f -> FilterChip(st?.font == f, { d.id("format.font", mapOf("name" to f)) }, { Text(f) }) }
+            var moreFonts by remember { mutableStateOf(false) }
+            FilterChip(false, { moreFonts = true }, { Text("More fonts…") })
+            if (moreFonts) FontPickerDialog(st?.font.orEmpty(), { moreFonts = false }) { moreFonts = false; d.id("format.font", mapOf("name" to it)) }
         }
     }
     PanelSection("Size") {
