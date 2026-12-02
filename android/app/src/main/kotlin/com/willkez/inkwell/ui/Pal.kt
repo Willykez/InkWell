@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -54,13 +55,11 @@ internal val RibbonSurface: Color get() = pick(0xFFF7F8FA, 0xFF22262C)
 
 /** The soft wash behind the Home and Device documents screens. */
 val WashBrush: Brush
-    get() = if (Pal.dark) Brush.verticalGradient(listOf(Color(0xFF14171B), Color(0xFF171A20), Color(0xFF1A1820), Color(0xFF1C1A1A)))
-    else Brush.verticalGradient(listOf(Color(0xFFE3EEFF), Color(0xFFF0E6FF), Color(0xFFFFE8F1), Color(0xFFFFF1DC)))
+    get() = SolidColor(pick(0xFFF5F6F8, 0xFF14171B))
 
 /** Workspace behind the pages. */
 val WorkspaceBrush: Brush
-    get() = if (Pal.dark) Brush.linearGradient(listOf(Color(0xFF1A2230), Color(0xFF211C2E), Color(0xFF2A1D26), Color(0xFF2B231C)))
-    else Brush.linearGradient(listOf(Color(0xFFBBD7FF), Color(0xFFD9C8FF), Color(0xFFFFC9E0), Color(0xFFFFE0B8)))
+    get() = SolidColor(pick(0xFFE6E9EE, 0xFF101216))
 
 /** A palette colour made readable as text or an icon on dark surfaces (unchanged in light mode). */
 fun legible(c: Color): Color = if (Pal.dark) androidx.compose.ui.graphics.lerp(c, Color.White, 0.45f) else c

@@ -26,7 +26,8 @@ object AppTheme {
 /** The accent; a little lighter in dark mode so it still reads as text and borders on dark surfaces. */
 val WordBlue: Color get() = AppTheme.current.primary.let { if (Pal.dark) lerp(it, Color.White, 0.28f) else it }
 val WordBlueDark: Color get() = AppTheme.current.dark.let { if (Pal.dark) lerp(it, Color.White, 0.28f) else it }
-val ThemeGradient: List<Color> get() = AppTheme.current.gradient
+/** Flat on purpose: the app's chrome is one calm colour. (Callers still ask for a "gradient" of two equal stops.) */
+val ThemeGradient: List<Color> get() = AppTheme.current.primary.let { listOf(it, it) }
 val ContextAccent = Color(0xFFC55A11)
 
 // ---- Rich palette: every tab, group, screen and file type gets its own colour ------------------

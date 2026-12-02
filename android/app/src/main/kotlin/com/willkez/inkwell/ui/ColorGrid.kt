@@ -17,7 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Colours picked this session, newest first, so a favourite is one tap away next time. */
@@ -32,28 +31,8 @@ object RecentColors {
 internal fun hexToColor(hex: String): Color? = hex.takeIf { it.length == 6 }?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
 internal fun colorToHex(c: Color): String = "%02X%02X%02X".format((c.red * 255).roundToInt(), (c.green * 255).roundToInt(), (c.blue * 255).roundToInt())
 
-private fun hsl(h: Float, s: Float, l: Float): String {
-    val c = (1 - abs(2 * l - 1)) * s
-    val x = c * (1 - abs((h / 60f) % 2 - 1))
-    val m = l - c / 2
-    val (r, g, b) = when {
-        h < 60 -> Triple(c, x, 0f); h < 120 -> Triple(x, c, 0f); h < 180 -> Triple(0f, c, x)
-        h < 240 -> Triple(0f, x, c); h < 300 -> Triple(x, 0f, c); else -> Triple(c, 0f, x)
-    }
-    fun ch(v: Float) = ((v + m) * 255).roundToInt().coerceIn(0, 255)
-    return "%02X%02X%02X".format(ch(r), ch(g), ch(b))
-}
-
-/** Word's ten "standard colours". */
-private val STANDARD = listOf("C00000", "FF0000", "FFC000", "FFFF00", "92D050", "00B050", "00B0F0", "0070C0", "002060", "7030A0")
-
-/** 12 columns: a grey ramp, then 12 hues each from pale to deep, so every family has light and dark shades. */
-internal val RICH_GRID: List<List<String>> = run {
-    val greys = (0 until 12).map { hsl(0f, 0f, it / 11f) }
-    val hues = listOf(0f, 25f, 45f, 62f, 95f, 145f, 172f, 195f, 215f, 245f, 285f, 325f)
-    val lights = listOf(0.90f, 0.78f, 0.64f, 0.50f, 0.38f, 0.26f)
-    listOf(greys) + lights.map { l -> hues.map { h -> hsl(h, 0.88f, l) } }
-}
+/** Twelve everyday colours: ink and greys first, then one clear shade of each hue. */
+private val BASIC = listOf("000000", "595959", "A6A6A6", "FFFFFF", "C00000", "ED7D31", "FFC000", "00B050", "00A3A3", "2B579A", "7030A0", "E83E8C")
 
 @Composable
 private fun Swatch(hex: String, size: Dp, onClick: (String) -> Unit) {
@@ -77,7 +56,7 @@ private fun ChooserLabel(text: String) =
 fun ColorChooser(autoLabel: String?, onPick: (String) -> Unit) {
     var custom by remember { mutableStateOf(false) }
     fun pick(hex: String) { if (hex != "auto") RecentColors.add(hex); onPick(hex) }
-    Column(Modifier.width(300.dp).padding(horizontal = 10.dp, vertical = 4.dp)) {
+    Column(Modifier.width(260.dp).padding(horizontal = 10.dp, vertical = 4.dp)) {
         if (autoLabel != null) {
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).clickable { pick("auto") }.padding(vertical = 8.dp, horizontal = 4.dp),
@@ -87,17 +66,16 @@ fun ColorChooser(autoLabel: String?, onPick: (String) -> Unit) {
                 Text(autoLabel, Modifier.padding(start = 10.dp), fontSize = 14.sp)
             }
         }
-        ChooserLabel("Theme colours")
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            RICH_GRID.forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) { row.forEach { Swatch(it, 22.dp, ::pick) } } }
+        // A short, calm set: enough for everyday work, with "Custom colour" for anything else.
+        ChooserLabel("Colours")
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BASIC.chunked(6).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { Swatch(it, 36.dp, ::pick) } } }
         }
-        ChooserLabel("Standard colours")
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) { STANDARD.forEach { Swatch(it, 27.dp, ::pick) } }
         if (RecentColors.list.isNotEmpty()) {
-            ChooserLabel("Recent colours")
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) { RecentColors.list.take(10).forEach { Swatch(it, 27.dp, ::pick) } }
+            ChooserLabel("Recent")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { RecentColors.list.take(6).forEach { Swatch(it, 36.dp, ::pick) } }
         }
-        TextButton({ custom = true }, Modifier.padding(top = 4.dp)) { Text("More colours…") }
+        TextButton({ custom = true }, Modifier.padding(top = 4.dp)) { Text("Custom colour…") }
     }
     if (custom) CustomColorDialog("2B579A", { custom = false }) { custom = false; pick(it) }
 }
@@ -115,7 +93,7 @@ fun CustomColorDialog(initial: String = "2B579A", onDismiss: () -> Unit, onPick:
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("More colours") },
+        title = { Text("Custom colour") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(10.dp)).background(hexToColor(hex) ?: color).border(1.dp, Color(0x33000000), RoundedCornerShape(10.dp)))

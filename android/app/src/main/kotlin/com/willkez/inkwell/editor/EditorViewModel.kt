@@ -390,13 +390,29 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         runJson(cmd.id, json) { out -> showResult(cmd, out) }
     }
 
+    /**
+     * Most commands answer with plain bookkeeping ({"done":true}, a caret position, a switch's new value). That is never
+     * shown: the page itself already changed. Only the two that report something worth reading get a dialog, in words.
+     */
     private fun showResult(cmd: Cmd, out: String) {
-        val quiet = cmd.mutates || out.length < 3 || cmd.id.startsWith("view.") || cmd.id.startsWith("caret.") ||
-            cmd.id.startsWith("select.") || cmd.id.endsWith("Pane")
-        if (!quiet) _ui.update { it.copy(result = cmd.label to prettyJson(out)) }
+        val o = runCatching { JSONObject(out) }.getOrNull() ?: return
+        val text = when (cmd.id) {
+            "review.wordCount" -> listOf(
+                "Words" to o.optInt("words"), "Characters" to o.optInt("characters"), "Characters with spaces" to o.optInt("charactersWithSpaces"),
+                "Paragraphs" to o.optInt("paragraphs"), "Lines" to o.optInt("lines"), "Pages" to o.optInt("pages"),
+            ).joinToString("\n") { (k, v) -> "$k: $v" }
+            "file.accessibility" -> {
+                val issues = o.optJSONArray("issues")
+                if (issues == null || issues.length() == 0) "No problems found."
+                else (0 until issues.length()).joinToString("\n\n") { i ->
+                    val x = issues.getJSONObject(i)
+                    "• ${x.optString("issue")}" + x.optString("fix").takeIf { it.isNotBlank() }?.let { "\n  Fix: $it" }.orEmpty()
+                }
+            }
+            else -> return
+        }
+        _ui.update { it.copy(result = cmd.label to text) }
     }
-
-    private fun prettyJson(t: String): String = runCatching { JSONObject(t).toString(2) }.recoverCatching { JSONArray(t).toString(2) }.getOrDefault(t)
 
     private fun loadStyles() = launchEngine {
         val out = runCatching { session?.execute("styles.list", "") }.getOrNull() ?: return@launchEngine
@@ -766,6 +782,20 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         val st = s.state()
         if (st.dirty) scheduleAutosave()
         val en = if (watched.isEmpty()) emptySet() else s.enabledAmong(watched).toSet()
-        _ui.update { it.copy(pages = s.pages(), state = st, caret = s.caret(), selection = s.selectionRects(), obj = s.selectedObject(), tableGeos = if (st.inTable) s.tableGeometry() else emptyList(), ruler = if (it.showRuler) s.rulerInfo() else null, ribbon = ribbon, enabled = en, watched = watched.toSet()) }
+        // Read everything first, then reuse the old object wherever nothing changed: the screen only redraws what really did,
+        // which keeps typing and selecting smooth on long documents.
+        val pages = s.pages(); val caret = s.caret(); val selection = s.selectionRects(); val obj = s.selectedObject()
+        val geos = if (st.inTable) s.tableGeometry() else emptyList()
+        _ui.update {
+            it.copy(
+                pages = if (pages == it.pages) it.pages else pages, state = st,
+                caret = if (caret == it.caret) it.caret else caret,
+                selection = if (selection == it.selection) it.selection else selection,
+                obj = if (obj == it.obj) it.obj else obj,
+                tableGeos = if (geos == it.tableGeos) it.tableGeos else geos,
+                ruler = if (it.showRuler) s.rulerInfo() else null, ribbon = ribbon,
+                enabled = if (en == it.enabled) it.enabled else en, watched = watched.toSet(),
+            )
+        }
     }
 }
