@@ -36,27 +36,17 @@ import com.willkez.inkwell.data.RecentDoc
 import com.willkez.inkwell.data.Recovery
 import java.util.Calendar
 
-private fun templateColor(key: String): Color = when (key) {
-    "blank" -> PaletteBlue; "letter" -> Color(0xFF1F3A5F); "cover" -> PaletteTeal; "resume" -> Color(0xFF0E7C7B); "report" -> Color(0xFF1E2A5E)
-    "proposal" -> Color(0xFF0B5D4B); "pitch" -> PalettePurple; "meeting" -> Color(0xFF1D4ED8); "plan" -> Color(0xFFC2410C)
-    "invoice" -> Color(0xFFB7791F); "press" -> Color(0xFFB42318); "memo" -> Color(0xFF334155); "planner" -> Color(0xFF0F766E); "sample" -> PalettePink
-    else -> WordBlue
-}
+// One calm colour for every starter: the pictures differ, the look stays quiet.
+private fun templateColor(@Suppress("UNUSED_PARAMETER") key: String): Color = WordBlue
 private val TEMPLATES = listOf(
-    Triple("Blank document", "blank", "Start from nothing"),
-    Triple("Startup pitch", "pitch", "One-page investor summary"),
-    Triple("Proposal", "proposal", "Scope, timeline, pricing"),
-    Triple("Invoice", "invoice", "Line items and totals"),
-    Triple("Meeting notes", "meeting", "Agenda, decisions, actions"),
-    Triple("Project plan", "plan", "Milestones and risks"),
-    Triple("Report", "report", "Cover, findings, advice"),
-    Triple("Press release", "press", "Announce your news"),
-    Triple("Memo", "memo", "Short internal note"),
-    Triple("Letter", "letter", "Formal letterhead"),
-    Triple("Cover letter", "cover", "Job application"),
-    Triple("Resume", "resume", "Clean one-page CV"),
-    Triple("Weekly planner", "planner", "Goals, days, habits"),
-    Triple("Sample", "sample", "Tour of formatting"),
+    Triple("Blank page", "blank", "Start writing"),
+    Triple("Assignment or report", "report", "Cover, sections, conclusion"),
+    Triple("Class notes", "meeting", "Date, topics, to-do"),
+    Triple("Study planner", "planner", "Goals, days, habits"),
+    Triple("Group project", "plan", "Tasks, deadlines, roles"),
+    Triple("Letter", "letter", "Formal letter"),
+    Triple("Cover letter", "cover", "Apply for an internship"),
+    Triple("CV", "resume", "Clean one-page CV"),
 )
 
 private fun greeting(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
@@ -103,13 +93,11 @@ fun HomeScreen(
     saveFolderName: String? = null,
 ) {
     var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf("All") }
     var confirmClear by remember { mutableStateOf(false) }
 
-    val shown = remember(recents, query, filter) {
+    val shown = remember(recents, query) {
         recents.filter { r ->
-            (query.isBlank() || r.name.contains(query.trim(), ignoreCase = true)) &&
-                when (filter) { "Pinned" -> r.pinned; "All" -> true; else -> r.action == filter }
+            query.isBlank() || r.name.contains(query.trim(), ignoreCase = true)
         }
     }
     val pinned = shown.filter { it.pinned }
@@ -174,13 +162,6 @@ fun HomeScreen(
                 }
             }
 
-            item {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ActionTile("Device documents", "Find every document on this phone", Icons.Default.Storage, PaletteTeal, Modifier.weight(1f), onExplore)
-                    ActionTile("Save folder", saveFolderName ?: "Not chosen yet", Icons.Default.FolderSpecial, PaletteOrange, Modifier.weight(1f), onSaveFolder)
-                }
-            }
-
             recovery?.let { r ->
                 item {
                     Card(
@@ -202,7 +183,7 @@ fun HomeScreen(
                 }
             }
 
-            item { SectionTitle("New") }
+            item { SectionTitle("Start something new") }
             item {
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TEMPLATES.forEach { (name, key, hint) -> TemplateCard(name, key, hint, templateColor(key)) { onNew(key) } }
@@ -211,25 +192,10 @@ fun HomeScreen(
 
             item {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Recent", Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = legible(PaletteIndigo))
+                    Text("Recent", Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
                     if (recents.any { !it.pinned }) TextButton({ confirmClear = true }) { Text("Clear") }
                 }
             }
-            item {
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("All", "Pinned", "Opened", "Saved", "Exported").forEachIndexed { i, f ->
-                        val c = Palette[(i * 2) % Palette.size]
-                        FilterChip(
-                            filter == f, { filter = f }, { Text(f) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                containerColor = tint(c, 0.10f), labelColor = legible(c),
-                                selectedContainerColor = c, selectedLabelColor = Color.White,
-                            ),
-                        )
-                    }
-                }
-            }
-
             if (shown.isEmpty()) item { EmptyState(recents.isEmpty(), onOpenFile) }
             if (pinned.isNotEmpty()) {
                 item { GroupTitle("Pinned") }
@@ -254,28 +220,13 @@ fun HomeScreen(
     }
 }
 
-/** A coloured quick-action card (device documents, save folder). */
-@Composable
-private fun ActionTile(title: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, modifier: Modifier, onClick: () -> Unit) {
-    Row(
-        modifier.clip(RoundedCornerShape(14.dp)).background(color).clickable(onClick = onClick).padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
-        Column(Modifier.padding(start = 10.dp)) {
-            Text(title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Text(sub, color = Color.White.copy(alpha = 0.88f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
 @Composable
 private fun SectionTitle(text: String) =
-    Text(text, Modifier.padding(start = 20.dp, top = 20.dp, bottom = 10.dp), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = legible(PaletteTeal))
+    Text(text, Modifier.padding(start = 20.dp, top = 20.dp, bottom = 10.dp), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
 
 @Composable
 private fun GroupTitle(text: String) =
-    Text(text.uppercase(), Modifier.padding(start = 20.dp, top = 18.dp, bottom = 4.dp), fontSize = 11.sp, color = legible(Palette[(text.hashCode() and 0x7fffffff) % Palette.size]), fontWeight = FontWeight.SemiBold)
+    Text(text.uppercase(), Modifier.padding(start = 20.dp, top = 18.dp, bottom = 4.dp), fontSize = 11.sp, color = Muted, fontWeight = FontWeight.SemiBold)
 
 @Composable
 private fun EmptyState(noneAtAll: Boolean, onOpenFile: () -> Unit) {
@@ -284,7 +235,7 @@ private fun EmptyState(noneAtAll: Boolean, onOpenFile: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Text(if (noneAtAll) "No documents yet" else "Nothing matches", fontSize = 16.sp, fontWeight = FontWeight.Medium)
         Text(
-            if (noneAtAll) "Documents you create, open, save or export show up here." else "Try a different search or filter.",
+            if (noneAtAll) "Documents you create, open, save or export show up here." else "Try a different search.",
             fontSize = 13.sp, color = Muted,
         )
         if (noneAtAll) TextButton(onOpenFile) { Text("Open a file") }
